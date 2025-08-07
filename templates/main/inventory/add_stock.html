@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Stock - Business Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'home' %}">Dashboard</a></li>
+                    <li class="breadcrumb-item">Inventory</li>
+                    <li class="breadcrumb-item active">Add Stock</li>
+                </ol>
+            </nav>
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-plus me-2"></i>Add Stock
+            </h1>
+            <p class="text-muted">Add new stock items to your inventory</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-boxes me-2"></i>Stock Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="{{ form.product_name.id_for_label }}" class="form-label">
+                                    <i class="fas fa-tag me-1"></i>Product Name <span class="text-danger">*</span>
+                                </label>
+                                {{ form.product_name }}
+                                {% if form.product_name.errors %}
+                                    <div class="text-danger small">{{ form.product_name.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.category.id_for_label }}" class="form-label">
+                                    <i class="fas fa-layer-group me-1"></i>Category <span class="text-danger">*</span>
+                                </label>
+                                {{ form.category }}
+                                {% if form.category.errors %}
+                                    <div class="text-danger small">{{ form.category.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.quantity.id_for_label }}" class="form-label">
+                                    <i class="fas fa-cubes me-1"></i>Quantity <span class="text-danger">*</span>
+                                </label>
+                                {{ form.quantity }}
+                                {% if form.quantity.errors %}
+                                    <div class="text-danger small">{{ form.quantity.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.unit.id_for_label }}" class="form-label">
+                                    <i class="fas fa-ruler me-1"></i>Unit <span class="text-danger">*</span>
+                                </label>
+                                {{ form.unit }}
+                                {% if form.unit.errors %}
+                                    <div class="text-danger small">{{ form.unit.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.price_per_unit.id_for_label }}" class="form-label">
+                                    <i class="fas fa-rupee-sign me-1"></i>Price per Unit <span class="text-danger">*</span>
+                                </label>
+                                {{ form.price_per_unit }}
+                                {% if form.price_per_unit.errors %}
+                                    <div class="text-danger small">{{ form.price_per_unit.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.remarks.id_for_label }}" class="form-label">
+                                <i class="fas fa-sticky-note me-1"></i>Remarks
+                            </label>
+                            {{ form.remarks }}
+                            {% if form.remarks.errors %}
+                                <div class="text-danger small">{{ form.remarks.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Total Value Preview -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="alert alert-info">
+                                    <strong><i class="fas fa-calculator me-2"></i>Total Value: </strong>
+                                    <span id="total-value">₹0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Add Stock
+                                </button>
+                                <a href="{% url 'view_stock' %}" class="btn btn-secondary ms-2">
+                                    <i class="fas fa-times me-2"></i>Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Calculate total value in real-time
+function calculateTotal() {
+    const quantity = parseFloat(document.getElementById('{{ form.quantity.id_for_label }}').value) || 0;
+    const pricePerUnit = parseFloat(document.getElementById('{{ form.price_per_unit.id_for_label }}').value) || 0;
+    const total = quantity * pricePerUnit;
+    
+    document.getElementById('total-value').textContent = '₹' + total.toFixed(2);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const quantityField = document.getElementById('{{ form.quantity.id_for_label }}');
+    const priceField = document.getElementById('{{ form.price_per_unit.id_for_label }}');
+    
+    quantityField.addEventListener('input', calculateTotal);
+    priceField.addEventListener('input', calculateTotal);
+    
+    // Initial calculation
+    calculateTotal();
+});
+</script>
+{% endblock %}
