@@ -1,0 +1,300 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Business Management System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="h3 mb-0 text-gray-800">
+                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+            </h1>
+            <p class="text-muted">Welcome back, {{ user.first_name|default:user.username }}! Here's what's happening with your business today.</p>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Total Stock Value
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                ₹{{ total_stock_value|floatformat:2 }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-boxes fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Pending Bookings
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ pending_bookings }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-truck fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                Monthly Expenses
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                ₹{{ monthly_expenses|floatformat:2 }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-receipt fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Pending Payments
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                {{ pending_payments }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-2 col-sm-4 mb-3">
+                            <a href="{% url 'add_stock' %}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-plus mb-2"></i><br>Add Stock
+                            </a>
+                        </div>
+                        <div class="col-md-2 col-sm-4 mb-3">
+                            <a href="{% url 'booking_material' %}" class="btn btn-outline-warning w-100">
+                                <i class="fas fa-clipboard-list mb-2"></i><br>Book Material
+                            </a>
+                        </div>
+                        <div class="col-md-2 col-sm-4 mb-3">
+                            <a href="{% url 'add_expense' %}" class="btn btn-outline-danger w-100">
+                                <i class="fas fa-receipt mb-2"></i><br>Add Expense
+                            </a>
+                        </div>
+                        <div class="col-md-2 col-sm-4 mb-3">
+                            <a href="{% url 'current_balance' %}" class="btn btn-outline-success w-100">
+                                <i class="fas fa-balance-scale mb-2"></i><br>View Balance
+                            </a>
+                        </div>
+                        <div class="col-md-2 col-sm-4 mb-3">
+                            <a href="{% url 'entry_log' %}" class="btn btn-outline-info w-100">
+                                <i class="fas fa-book mb-2"></i><br>Entry Log
+                            </a>
+                        </div>
+                        <div class="col-md-2 col-sm-4 mb-3">
+                            <a href="{% url 'company_details' %}" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-building mb-2"></i><br>Company
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="row">
+        <!-- Recent Stock -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-boxes me-2"></i>Recent Stock Additions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_stocks %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>Quantity</th>
+                                        <th>Value</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for stock in recent_stocks %}
+                                    <tr>
+                                        <td>{{ stock.product_name }}</td>
+                                        <td>{{ stock.quantity }} {{ stock.unit }}</td>
+                                        <td>₹{{ stock.total_value|floatformat:2 }}</td>
+                                        <td>{{ stock.date_added|date:"M d" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center">
+                            <a href="{% url 'view_stock' %}" class="btn btn-sm btn-outline-primary">View All Stock</a>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center">No stock entries yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Expenses -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-receipt me-2"></i>Recent Expenses
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if recent_expenses %}
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Description</th>
+                                        <th>Category</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for expense in recent_expenses %}
+                                    <tr>
+                                        <td>{{ expense.description }}</td>
+                                        <td>{{ expense.category.get_name_display }}</td>
+                                        <td>₹{{ expense.amount|floatformat:2 }}</td>
+                                        <td>{{ expense.date|date:"M d" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center">
+                            <a href="{% url 'view_expenses' %}" class="btn btn-sm btn-outline-primary">View All Expenses</a>
+                        </div>
+                    {% else %}
+                        <p class="text-muted text-center">No expenses recorded yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Urgent Payments -->
+    {% if urgent_payments %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow border-left-danger">
+                <div class="card-header bg-danger text-white">
+                    <h6 class="m-0 font-weight-bold">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Urgent Payments
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th>Due Date</th>
+                                    <th>Priority</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in urgent_payments %}
+                                <tr>
+                                    <td>{{ payment.description }}</td>
+                                    <td>₹{{ payment.amount|floatformat:2 }}</td>
+                                    <td>{{ payment.due_date|date:"M d, Y" }}</td>
+                                    <td>
+                                        <span class="badge bg-danger">{{ payment.get_priority_display }}</span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'payment_pending' %}" class="btn btn-sm btn-outline-primary">View</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.border-left-primary {
+    border-left: 0.25rem solid #4e73df !important;
+}
+.border-left-warning {
+    border-left: 0.25rem solid #f6c23e !important;
+}
+.border-left-danger {
+    border-left: 0.25rem solid #e74a3b !important;
+}
+.border-left-info {
+    border-left: 0.25rem solid #36b9cc !important;
+}
+.text-gray-800 {
+    color: #5a5c69 !important;
+}
+.text-gray-300 {
+    color: #dddfeb !important;
+}
+</style>
+{% endblock %}
