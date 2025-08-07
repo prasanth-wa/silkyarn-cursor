@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Business Management System{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <div class="card-body p-4">
+                    <h2 class="mb-2">Welcome, {{ user.get_full_name|default:user.username }}!</h2>
+                    <p class="mb-0 opacity-75">Here's your business overview for today</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number">{{ total_stock_items }}</div>
+                        <div class="stats-label">Total Stock Items</div>
+                    </div>
+                    <div class="text-primary" style="font-size: 2.5rem;">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-success">
+                        <i class="bi bi-arrow-up"></i>
+                        {{ recent_stock }} added this month
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number">{{ pending_bookings }}</div>
+                        <div class="stats-label">Pending Bookings</div>
+                    </div>
+                    <div class="text-warning" style="font-size: 2.5rem;">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-info">
+                        <i class="bi bi-check-circle"></i>
+                        {{ received_this_month }} received this month
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number">₹{{ total_expenses_this_month|floatformat:0 }}</div>
+                        <div class="stats-label">Monthly Expenses</div>
+                    </div>
+                    <div class="text-danger" style="font-size: 2.5rem;">
+                        <i class="bi bi-cash-stack"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <i class="bi bi-calendar-month"></i>
+                        Current month total
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-3 col-md-6 mb-3">
+            <div class="stats-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="stats-number {% if current_balance >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            ₹{{ current_balance|floatformat:0 }}
+                        </div>
+                        <div class="stats-label">Current Balance</div>
+                    </div>
+                    <div class="{% if current_balance >= 0 %}text-success{% else %}text-danger{% endif %}" style="font-size: 2.5rem;">
+                        <i class="bi bi-bank"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        {{ pending_payments }} pending payments
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h4 class="mb-3">Quick Actions</h4>
+        </div>
+        
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <a href="{% url 'main:add_stock' %}" class="text-decoration-none">
+                <div class="card h-100 text-center hover-shadow">
+                    <div class="card-body">
+                        <i class="bi bi-plus-circle text-primary" style="font-size: 2rem;"></i>
+                        <h6 class="mt-2 mb-0">Add Stock</h6>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <a href="{% url 'main:booking_material' %}" class="text-decoration-none">
+                <div class="card h-100 text-center hover-shadow">
+                    <div class="card-body">
+                        <i class="bi bi-truck text-warning" style="font-size: 2rem;"></i>
+                        <h6 class="mt-2 mb-0">Book Material</h6>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <a href="{% url 'main:add_expenses' %}" class="text-decoration-none">
+                <div class="card h-100 text-center hover-shadow">
+                    <div class="card-body">
+                        <i class="bi bi-receipt text-danger" style="font-size: 2rem;"></i>
+                        <h6 class="mt-2 mb-0">Add Expense</h6>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <a href="{% url 'main:current_balance' %}" class="text-decoration-none">
+                <div class="card h-100 text-center hover-shadow">
+                    <div class="card-body">
+                        <i class="bi bi-graph-up text-success" style="font-size: 2rem;"></i>
+                        <h6 class="mt-2 mb-0">View Balance</h6>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <a href="{% url 'main:entry_log' %}" class="text-decoration-none">
+                <div class="card h-100 text-center hover-shadow">
+                    <div class="card-body">
+                        <i class="bi bi-journal-text text-info" style="font-size: 2rem;"></i>
+                        <h6 class="mt-2 mb-0">Add Log</h6>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <div class="col-lg-2 col-md-4 col-sm-6 mb-3">
+            <a href="{% url 'main:company_details' %}" class="text-decoration-none">
+                <div class="card h-100 text-center hover-shadow">
+                    <div class="card-body">
+                        <i class="bi bi-gear text-secondary" style="font-size: 2rem;"></i>
+                        <h6 class="mt-2 mb-0">Settings</h6>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Module Overview -->
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-box-seam"></i> Inventory Module</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Manage your stock, track inventory levels, and generate reports.</p>
+                    <ul class="list-unstyled">
+                        <li><i class="bi bi-check-circle text-success"></i> Add Stock Items</li>
+                        <li><i class="bi bi-check-circle text-success"></i> View Stock Levels</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Monthly Reports</li>
+                        <li><i class="bi bi-check-circle text-success"></i> PDF Export</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'main:view_stock' %}" class="btn btn-primary btn-sm">View Inventory</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="bi bi-truck"></i> Track Module</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Book materials from vendors and track delivery status.</p>
+                    <ul class="list-unstyled">
+                        <li><i class="bi bi-check-circle text-success"></i> Book Materials</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Track Status</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Vendor Management</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Delivery Tracking</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'main:track_material' %}" class="btn btn-warning btn-sm">Track Materials</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-cash-stack"></i> Finance Module</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">Manage expenses, accounts, and financial reports.</p>
+                    <ul class="list-unstyled">
+                        <li><i class="bi bi-check-circle text-success"></i> Track Expenses</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Account Balance</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Payment Tracking</li>
+                        <li><i class="bi bi-check-circle text-success"></i> Financial Reports</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="{% url 'main:current_balance' %}" class="btn btn-danger btn-sm">View Accounts</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.hover-shadow {
+    transition: all 0.3s ease;
+}
+
+.hover-shadow:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+</style>
+{% endblock %}
