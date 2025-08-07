@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}View Stock - Business Management System{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2><i class="bi bi-list"></i> Stock Inventory</h2>
+                    <p class="text-muted mb-0">View and manage your stock items</p>
+                </div>
+                <div>
+                    <a href="{% url 'main:add_stock' %}" class="btn btn-primary me-2">
+                        <i class="bi bi-plus-circle"></i> Add Stock
+                    </a>
+                    <a href="{% url 'main:export_inventory_pdf' %}" class="btn btn-export">
+                        <i class="bi bi-file-pdf"></i> Export PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-form">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                        <option value="{{ category.name }}" {% if selected_category == category.name %}selected{% endif %}>
+                            {{ category.get_name_display }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date From</label>
+                <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date To</label>
+                <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">&nbsp;</label>
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-funnel"></i> Filter
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Stock Table -->
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-table"></i> Stock Items
+                <span class="badge bg-light text-dark ms-2">{{ stocks.count }} items</span>
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            {% if stocks %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Price (₹)</th>
+                                <th>Total Value (₹)</th>
+                                <th>Date Added</th>
+                                <th>Added By</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stock in stocks %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ stock.product_name }}</strong>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{% if stock.category.name == 'cocoon' %}warning{% else %}info{% endif %}">
+                                            {{ stock.category.get_name_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold">{{ stock.quantity }}</span>
+                                    </td>
+                                    <td>₹{{ stock.price|floatformat:2 }}</td>
+                                    <td>
+                                        <strong class="text-success">
+                                            ₹{{ stock.price|mul:stock.quantity|floatformat:2 }}
+                                        </strong>
+                                    </td>
+                                    <td>{{ stock.date_added|date:"M d, Y" }}</td>
+                                    <td>
+                                        <small class="text-muted">
+                                            {{ stock.added_by.get_full_name|default:stock.added_by.username }}
+                                        </small>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <th colspan="2">Total</th>
+                                <th>{{ stocks|length }} items</th>
+                                <th colspan="2">
+                                    <strong class="text-success">
+                                        ₹{% widthratio stocks|length 1 0 as total_value %}
+                                        {% for stock in stocks %}
+                                            {% widthratio stock.price|mul:stock.quantity 1 1 as item_value %}
+                                            {% if forloop.first %}{{ item_value|floatformat:2 }}{% else %}{% endif %}
+                                        {% endfor %}
+                                    </strong>
+                                </th>
+                                <th colspan="2"></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox display-1 text-muted"></i>
+                    <h4 class="text-muted mt-3">No Stock Items Found</h4>
+                    <p class="text-muted">
+                        {% if selected_category or date_from or date_to %}
+                            No items match your current filters.
+                        {% else %}
+                            Start by adding your first stock item.
+                        {% endif %}
+                    </p>
+                    <a href="{% url 'main:add_stock' %}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> Add First Stock Item
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    {% if stocks %}
+        <div class="row mt-4">
+            <div class="col-md-3">
+                <div class="card bg-primary text-white">
+                    <div class="card-body">
+                        <h5>Total Items</h5>
+                        <h2>{{ stocks.count }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-warning text-dark">
+                    <div class="card-body">
+                        <h5>Cocoon Items</h5>
+                        <h2>{{ stocks|dictsort:"category.name"|slice:":1"|length }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-info text-white">
+                    <div class="card-body">
+                        <h5>Silk Items</h5>
+                        <h2>{{ stocks|dictsort:"category.name"|slice:"1:"|length }}</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card bg-success text-white">
+                    <div class="card-body">
+                        <h5>Total Value</h5>
+                        <h2>₹{% widthratio stocks|length 1 0 as total_val %}
+                            {% for stock in stocks %}
+                                {% if forloop.first %}{{ stock.price|mul:stock.quantity|floatformat:0 }}{% endif %}
+                            {% endfor %}
+                        </h2>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+// Add template filter for multiplication
+document.addEventListener('DOMContentLoaded', function() {
+    // Calculate total value
+    let totalValue = 0;
+    {% for stock in stocks %}
+        totalValue += {{ stock.price }} * {{ stock.quantity }};
+    {% endfor %}
+    
+    // Update total value display
+    const totalElement = document.querySelector('tfoot strong');
+    if (totalElement) {
+        totalElement.textContent = '₹' + totalValue.toLocaleString('en-IN', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+});
+</script>
+{% endblock %}
